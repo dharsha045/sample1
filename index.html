@@ -198,6 +198,196 @@ footer{text-align:center;padding:35px;border-top:1px solid var(--line);color:var
  .add,.view{padding:10px}
  .filters{gap:8px}
 }
+ 
+/* PREMIUM GLOSSY DESIGN */
+
+:root {
+  --glass: rgba(255,255,255,0.055);
+  --shine: rgba(255,255,255,0.18);
+}
+
+/* Animated ambient background */
+body {
+  background:
+    radial-gradient(ellipse at 15% 15%, #5720a522, transparent 40%),
+    radial-gradient(ellipse at 85% 65%, #007bff17, transparent 40%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* Premium glass header */
+header {
+  background: rgba(12,12,24,0.76);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  box-shadow: 0 8px 30px #0003;
+}
+
+/* Glossy hero */
+.hero {
+  isolation: isolate;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  width: 450px;
+  height: 450px;
+  border-radius: 50%;
+  background: #8b42ff;
+  filter: blur(150px);
+  opacity: .22;
+  right: 10%;
+  animation: ambient 9s ease-in-out infinite alternate;
+  z-index: -1;
+}
+
+@keyframes ambient {
+  from { transform: translate(-30px,-20px) scale(.9); }
+  to { transform: translate(30px,30px) scale(1.2); }
+}
+
+/* Premium cards */
+.card {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,.09),
+    rgba(255,255,255,.015) 55%,
+    rgba(130,70,255,.06)
+  );
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,.12);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.13),
+    0 10px 30px rgba(0,0,0,.18);
+  transition: transform .35s ease, box-shadow .35s ease,
+              border-color .35s ease;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255,255,255,.13) 45%,
+    transparent 65%
+  );
+  transform: translateX(-130%);
+  transition: transform .8s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.card:hover::before {
+  transform: translateX(130%);
+}
+
+.card:hover {
+  border-color: rgba(165,120,255,.7);
+  box-shadow:
+    0 20px 45px rgba(0,0,0,.35),
+    0 0 25px rgba(139,65,255,.16),
+    inset 0 1px 1px rgba(255,255,255,.2);
+}
+
+/* Product image shine */
+.image-wrap {
+  background: linear-gradient(135deg,#29203e,#11121d);
+}
+
+.card img {
+  transition: transform .6s cubic-bezier(.2,.8,.2,1),
+              filter .5s ease;
+}
+
+.card:hover img {
+  transform: scale(1.09);
+  filter: brightness(1.12) saturate(1.15);
+}
+
+/* Glossy buttons */
+.primary,.add,.cart-btn,.checkout {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    120deg,#7135ed,#a46aff,#7040dd
+  );
+  background-size: 200% 100%;
+  transition: .35s ease;
+  box-shadow: inset 0 1px 1px #ffffff55,
+              0 5px 18px #8545ff30;
+}
+
+.primary::after,.add::after,.cart-btn::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -100%;
+  width: 55%;
+  height: 200%;
+  background: linear-gradient(
+    90deg,transparent,#ffffff66,transparent
+  );
+  transform: rotate(25deg);
+  transition: left .6s ease;
+}
+
+.primary:hover::after,.add:hover::after,
+.cart-btn:hover::after {
+  left: 150%;
+}
+
+.primary:hover,.add:hover,.cart-btn:hover {
+  background-position: 100% 0;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 28px #914dff66;
+}
+
+/* Glass benefits */
+.benefit {
+  background: linear-gradient(
+    145deg,rgba(255,255,255,.09),rgba(255,255,255,.015)
+  );
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,.12);
+  box-shadow: inset 0 1px 1px #ffffff15;
+}
+
+/* Smooth quick-view */
+.modal {
+  backdrop-filter: blur(22px);
+  border: 1px solid rgba(255,255,255,.2);
+  box-shadow: 0 25px 90px #0009,
+              inset 0 1px 1px #ffffff20;
+}
+
+/* Smooth page navigation */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Better selection */
+::selection {
+  background: #8b45ff;
+  color: white;
+}
+
+/* Accessibility: reduce animation if requested */
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+
 </style>
 </head>
 
@@ -471,6 +661,36 @@ function showToast(message){
 
 render();
 updateCart();
+ 
+// PREMIUM 3D PRODUCT HOVER
+const productGrid = document.getElementById("products");
+
+productGrid.addEventListener("pointermove", (e) => {
+  if (e.pointerType !== "mouse") return;
+
+  const card = e.target.closest(".card");
+  if (!card) return;
+
+  const rect = card.getBoundingClientRect();
+
+  const x = (e.clientX - rect.left) / rect.width;
+  const y = (e.clientY - rect.top) / rect.height;
+
+  const rotateY = (x - 0.5) * 7;
+  const rotateX = (0.5 - y) * 7;
+
+  card.style.transform =
+    `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-5px)`;
+});
+
+productGrid.addEventListener("pointerout", (e) => {
+  const card = e.target.closest(".card");
+
+  if (card && !card.contains(e.relatedTarget)) {
+    card.style.transform = "";
+  }
+});
+
 </script>
 
 </body>
